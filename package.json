@@ -1,0 +1,11 @@
+{
+  "name": "meu-projeto-senai",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8"
+  }
+}
