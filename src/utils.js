@@ -10,6 +10,64 @@ function parseInstitutionName(urlInput) {
   }
 }
 
+function buildQuestionPrompt(institution) {
+  return `Gere seis perguntas de múltipla escolha de vestibular para a instituição ${institution}. Cada pergunta deve conter um enunciado claro, 4 opções e informar em qual índice (0,1,2,3) está a alternativa correta. Retorne apenas um JSON válido com a estrutura [{"subject":"...","statement":"...","options":[...],"correctIdx":0}, ...].`;
+}
+
+function normalizeGeminiResponse(responseData) {
+  if (Array.isArray(responseData)) {
+    return responseData.map(item => ({
+      subject: item.subject || 'Geral',
+      statement: item.statement || item.prompt || 'Questão de vestibular',
+      options: Array.isArray(item.options) ? item.options : [],
+      correctIdx: Number.isInteger(item.correctIdx) ? item.correctIdx : 0
+    }));
+  }
+
+  let rawText = "";
+
+  if (Array.isArray(responseData.predictions) && responseData.predictions.length) {
+    const first = responseData.predictions[0];
+    if (typeof first.content === 'string') {
+      rawText = first.content;
+    } else if (Array.isArray(first.content)) {
+      rawText = first.content.map(part => part.text || '').join('');
+    }
+  } else if (Array.isArray(responseData.choices) && responseData.choices.length) {
+    const message = responseData.choices[0]?.message;
+    if (message?.content) {
+      rawText = message.content;
+    }
+  } else if (Array.isArray(responseData.output) && responseData.output.length) {
+    rawText = responseData.output.map(item => item.content?.map(part => part.text || '').join('')).join('');
+  } else if (Array.isArray(responseData.candidates) && responseData.candidates.length) {
+    const candidate = responseData.candidates[0];
+    if (typeof candidate.content === 'string') {
+      rawText = candidate.content;
+    } else if (Array.isArray(candidate.content)) {
+      rawText = candidate.content.map(part => part.text || '').join('');
+    } else if (candidate.content?.parts) {
+      rawText = candidate.content.parts.map(part => part.text || '').join('');
+    }
+  }
+
+  if (!rawText) {
+    throw new Error('Resposta inválida');
+  }
+
+  const parsed = JSON.parse(rawText.trim());
+  if (!Array.isArray(parsed)) {
+    throw new Error('Resposta inválida');
+  }
+
+  return parsed.map(item => ({
+    subject: item.subject || 'Geral',
+    statement: item.statement || item.prompt || 'Questão de vestibular',
+    options: Array.isArray(item.options) ? item.options : [],
+    correctIdx: Number.isInteger(item.correctIdx) ? item.correctIdx : 0
+  }));
+}
+
 function generateVestibularDataset(urlInput) {
   const targetInstitution = parseInstitutionName(urlInput);
   return [
@@ -51,4 +109,4 @@ function calculateProgressPercentage(current, total) {
   return Math.round((current / total) * 100);
 }
 
-export { parseInstitutionName, generateVestibularDataset, calculateProgressPercentage };
+export { parseInstitutionName, buildQuestionPrompt, normalizeGeminiResponse, generateVestibularDataset, calculateProgressPercentage };

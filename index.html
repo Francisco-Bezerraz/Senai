@@ -22,9 +22,9 @@
           <span class="nav-item__icon">⌂</span>
           <span class="nav-item__text">Dashboard</span>
         </button>
-        <button class="nav-item" data-target="como-funciona">
-          <span class="nav-item__icon">✦</span>
-          <span class="nav-item__text">Método</span>
+        <button class="nav-item" data-target="dados">
+          <span class="nav-item__icon">📊</span>
+          <span class="nav-item__text">Dados</span>
         </button>
       </nav>
       <div class="sidebar__footer">
@@ -71,7 +71,7 @@
 
         <div class="bento-grid">
           <div class="bento-card bento-card--featured">
-            <span class="card-badge">Engine Gemini IA</span>
+            <span class="card-badge">Engine DeepSeek IA</span>
             <h2 class="card-title">Criar Novo Simulado de Vestibular</h2>
             <p class="card-description">Cole o link do edital ou da página oficial da instituição. A nossa tecnologia mapeará a matriz exata de conteúdos programáticos cobrados nos exames recentes.</p>
             
@@ -113,6 +113,18 @@
         </div>
       </section>
 
+      <section id="dados" class="screen-dados animate-fade" hidden>
+        <header class="dashboard-header">
+          <div class="header-title-area">
+            <span class="tag-eyebrow">Dados</span>
+            <h1 class="page-title">Resultados Salvos</h1>
+          </div>
+        </header>
+        <div class="dados-content">
+          <div id="resultHistory" class="result-history"></div>
+        </div>
+      </section>
+
       <section id="quiz" class="screen-quiz animate-fade" hidden>
         <div class="quiz-layout">
           <div class="quiz-panel-left">
@@ -131,12 +143,19 @@
           </div>
 
           <div class="quiz-panel-right">
+            <aside id="unansweredSummaryPanel" class="unanswered-summary hidden" aria-live="polite"></aside>
             <form id="quizForm" class="interactive-quiz-form">
               <div id="quizQuestions" class="quiz-stream"></div>
               <div class="quiz-footer-actions">
                 <button type="submit" class="btn btn-primary btn-wide">Concluir Exame</button>
               </div>
             </form>
+
+            <div id="quizResultPanel" class="quiz-result-panel hidden">
+              <div id="resultSummary" class="result-summary"></div>
+              <div id="resultDetails" class="result-details"></div>
+              <div id="resultActions" class="result-actions"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -145,6 +164,7 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
